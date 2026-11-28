@@ -1,209 +1,138 @@
-import React from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GAMES, canEmbedPbsGames } from "./games";
+import GameCard from "./components/GameCard";
+import GameModal from "./components/GameModal";
+import FullscreenButton from "./components/FullscreenButton";
+import ParentDialog from "./components/ParentDialog";
+import SettingsMenu from "./components/SettingsMenu";
+import DownloadsDialog from "./components/DownloadsDialog";
+import useDownloads from "./useDownloads";
+import { IS_DESKTOP, desktopCommand, downloadWindowsInstaller } from "./desktop";
 
-const games = [
-  {
-    name: "Back Yard Bug Hunt",
-    thumbnail: "/kids-games/images/PBS_Game_BackYardBugHunt-Wint_Small-NEW.png",
-    url: "https://springroll-tc.pbskids.org/7a511474-7eb4-447c-ac59-491808007747/e3737f18eb3cbaf850187d671ffe22184931c0b2/release/index.html",
-  },
-  {
-    name: "Elmo & Grover's Farm Time Fun",
-    thumbnail: "/kids-games/images/PBS_Game_FarmTimeFun_Small-NEW.png",
-    url: "https://springroll-tc.pbskids.org/4be1cd30-6cbb-4800-9eaa-fdff1de5950f/2841424154621804ac405d0a1893d98d410255b5/release/index.html",
-  },
-  {
-    name: "Puppy Pet Care!",
-    thumbnail: "/kids-games/images/PBS_Game_PuppyPetCare_Sm-NEW.png",
-    url: "https://springroll-tc.pbskids.org/sesame-street-tango/20b282b496ebf1d77ae61c92427ff37d571fa94c/release/index.html",
-  },
-  {
-    name: "The monster at the End of this Game",
-    thumbnail: "/kids-games/images/PBS_Game_MATEOTG_Small.png",
-    url: "https://springroll-tc.pbskids.org/sesame-street-monster-at-the-end-of-the-game/5e80c10ba5dc3f74c1334f5763d8781a60e944d7/release/index.html",
-  },
-  {
-    name: "Ramp Racers",
-    thumbnail: "/kids-games/images/PBS_Game_RampRacers_Small.png",
-    url: "https://springroll-tc.pbskids.org/sesame-street-ramp-racers/174a68c23336f9f5955158a37322e2fc387a5fc2/release/index.html",
-  },
-  {
-    name: "Go Green",
-    thumbnail: "/kids-games/images/PBS_Game_GoGreen_Small.png",
-    url: "https://springroll-tc.pbskids.org/earth-day/f9319008b79d9f59b32a21744580b847ce3737b7/release/index.html",
-  },
-  {
-    name: "Elmo & Rosita's Virtual Playdate",
-    thumbnail: "/kids-games/images/PBS_Game_ElmoRositaVirtualPlaydate_Small.png",
-    url: "https://springroll-tc.pbskids.org/virtual-playdate/b7a5b260b1ed3ce8f1c26c019837f9cbfc926edf/release/index.html",
-  },
-  {
-    name: "A Job for Me",
-    thumbnail: "/kids-games/images/PBS_Game_AJobforMe_Small.png",
-    url: "https://springroll-tc.pbskids.org/pretend-play/c50c5f2bfc06c7d6cde0fa215e1e9af6cb4bb581/release/index.html",
-  },
-  {
-    name: "Monster Foodie Truck",
-    thumbnail: "/kids-games/images/PBS_Game_MonsterFoodieTruck_Small.png",
-    url: "https://springroll-tc.pbskids.org/monster-foodies/f2d0183dc9feee232566da8af5bd161ea4ffaacf/release/index.html",
-  },
-  {
-    name: "Abby & Elmo's Potty Plan",
-    thumbnail: "/kids-games/images/PBS_Game_PottyPlan_Small.png",
-    url: "https://springroll-tc.pbskids.org/elmo-potty/23669a9f08324c6b1cde75f10b85c088cb5bb5df/release/index.html",
-  },
-  {
-    name: "Abby and Rosita's Wand Chase",
-    thumbnail: "/kids-games/images/PBS_Game_AbbyRositaWandChase_Small.png",
-    url: "https://springroll-tc.pbskids.org/magic-wand-chase/dd38bb733323d9ff8d82d7b3e485aca05cb220a6/release/index.html",
-  },
-  {
-    name: "Letter Dance Party",
-    thumbnail: "/kids-games/images/PBS_Game_LetterDanceParty_Small.png",
-    url: "https://springroll-tc.pbskids.org/a-to-z-dance-party/62bf83402fd868c78a70abc559d24b63861435ad/release/index.html",
-  },
-  {
-    name: "Seasons Spinner",
-    thumbnail: "/kids-games/images/PBS_Game_SeasonsWinter_Small.png",
-    url: "https://springroll-tc.pbskids.org/sesame-street-seasons-spinner/1584e17e3c965a9a78c052eab39ae4746746409b/release/index.html",
-  },
-  {
-    name: "Show Me the Cookies",
-    thumbnail: "/kids-games/images/PBS_Game_ShowMeTheCookies_Small.png",
-    url: "https://springroll-tc.pbskids.org/cookie-monster-game-show/46b13dea32ee1c32b55da7c434124efbbb456364/release/index.html",
-  },
-  {
-    name: "Monster Music",
-    thumbnail: "/kids-games/images/PBS_Game_MonsterMusic_Small.png",
-    url: "https://springroll-tc.pbskids.org/monster-music/41962a5fa87b63fd25294fc2c54b61f5f67bfca4/release/index.html",
-  },
-  {
-    name: "Ready, Set, Grow",
-    thumbnail: "/kids-games/images/PBS_Game_ReadySetGrow_Small.png",
-    url: "https://springroll-tc.pbskids.org/ready-set-grow/1ee121d692b2fd4735506dd2f3fc5028141069be/release/index.html",
-  },
-  {
-    name: "Elmo's World Games",
-    thumbnail: "/kids-games/images/PBS_Game_ElmosWorldGames_WINTER_Small.png",
-    url: "https://springroll-tc.pbskids.org/org.pbskids.sesame.elmosworld/fd9bf35c640f19d7d8dd5fe2ee2a9a30124549b9/release/index.html",
-  },
-  {
-    name: "Super Salad Diner",
-    thumbnail: "/kids-games/images/PBS_Game_SuperSaladDiner_Small_170915_102501.png",
-    url: "https://springroll-tc.pbskids.org/sesame-street-super-salad-diner/cf4d70fb36ef09bad9949693897463cb5714b840/release/index.html",
-  },
-  {
-    name: "Storybook Builder",
-    thumbnail: "/kids-games/images/PBS_Game_StoryBookBuilder_Small_170915_102408.png",
-    url: "https://springroll-tc.pbskids.org/storybook-builder/66972f6d31fb828391215cbbb1259a1420e4547f/release/index.html",
-  },
-  {
-    name: "Rhyme Time",
-    thumbnail: "/kids-games/images/PBS_Game_RhymeTime_Small.png",
-    url: "https://springroll-tc.pbskids.org/grovers-rhyme-time/77fb547ee9436c66371be2f82242237dfa3614f4/release/index.html",
-  },
-  {
-    name: "Ernie's Dinosaur Daycare",
-    thumbnail: "/kids-games/images/PBS_Game_DinosaurDaycare_Small.png",
-    url: "https://springroll-tc.pbskids.org/dinosaur-day-care/d35485eee6600f403076cf3263d466f24f795061/release/index.html",
-  },
-  {
-    name: "Dress Up Time Holiday",
-    thumbnail: "/kids-games/images/PBS_Game_DressUpTime_Holiday_Small_181210_100348.png",
-    url: "https://springroll-tc.pbskids.org/dress-up-time/1b2cc2a67cbeb59d699e5bd2b50842ad1ed95431/release/index.html",
-  },
-  {
-    name: "Elmo's School Friends",
-    thumbnail: "/kids-games/images/PBS_Game_ElmosSchoolFriends_Small_170915_102144.png",
-    url: "https://springroll-tc.pbskids.org/elmos-school-friends/efca78593f34ac18847cd98192da97f3034ca8f4/release/index.html",
-  },
-  {
-    name: "Abby's Sandbox Search",
-    thumbnail: "/kids-games/images/PBS_Game_AbbysSandboxSearch_Small.png",
-    url: "https://springroll-tc.pbskids.org/abbys-sandbox-search/16b1fcdb0f4041925daa43be6d9f5f9682b11bb6/release/index.html",
-  },
-  {
-    name: "The Cookie Games",
-    thumbnail: "/kids-games/images/PBS_Game_CookieGames_Small_170915_101936.png",
-    url: "https://springroll-tc.pbskids.org/the-cookie-games/e5ad232b5b12e540b4bf13dfdfeeab29a5b56130/release/index.html",
-  },
-  {
-    name: "Grover's Winter Games",
-    thumbnail: "/kids-games/images/PBS_Game_GroversWinterGames_Small.png",
-    url: "https://springroll-tc.pbskids.org/sesame-street-grovers-winter-games/b2d8f070d49849215ddfe3a3737997668e09505f/release/index.html",
-  },
-  {
-    name: "Oscar's Rotten Ride",
-    thumbnail: "/kids-games/images/PBS_Game_OscarsRottenRide_Small.png",
-    url: "https://springroll-tc.pbskids.org/sesame-street-oscars-rotten-ride/acae218652ea3f04e5c1728a999b1e37068f2a92/release/index.html",
-  },
-  {
-    name: "The Cookie Case",
-    thumbnail: "/kids-games/images/PBS_Game_CookieCase_Small.png",
-    url: "https://springroll-tc.pbskids.org/cookie-case/053cbdc285031df001b63a258be83d4f60ec229c/release/index.html",
-  },
-];
-
-function App() {
-  const [isFullscreen, setIsFullscreen] = React.useState(false);
-  React.useEffect(() => {
-    const checkFullscreen = () => {
-      // Ensure screen is defined before attempting to access its properties
-      if (typeof screen !== "undefined") {
-        console.log(screen.height, window.innerHeight);
-        const isFs = window.innerHeight === screen.height;
-        setIsFullscreen(isFs);
-      }
-    };
-
-    // Check fullscreen status on initial render
-    checkFullscreen();
-
-    // Add event listeners to check fullscreen status on resize
-    window.addEventListener("resize", checkFullscreen);
-
-    // Cleanup function to remove the event listener
-    return () => {
-      window.removeEventListener("resize", checkFullscreen);
-    };
-  }, []); // Empty dependency array means this effect runs once on mount and cleanup on unmount
-
-  const launchGame = (url) => {
-    window.open(url, "_blank", "fullscreen=yes");
-  };
-
-  React.useEffect(() => {
-    const disableRightClick = (event) => event.preventDefault();
-    document.addEventListener("contextmenu", disableRightClick);
-
-    // Cleanup
-    return () => document.removeEventListener("contextmenu", disableRightClick);
-  }, []);
-
-  return (
-    <>
-      <div className="app">
-        {!isFullscreen && (
-          <div className="bg-red-500 text-white text-center text-2xl px-4 py-4">
-            Press F11 (or Fn + F11) to toggle fullscreen mode. CTRL + W will close the game.
-          </div>
-        )}{" "}
-        <div className="flex flex-wrap justify-center gap-4 py-10 ">
-          {games.map((game, index) => (
-            <div
-              key={index}
-              className="group rounded-t-xl w-1/ lg:1/5 bg-green-700 hover:bg-green-600 transition-all cursor-pointer"
-              onClick={() => launchGame(game.url)}
-            >
-              <img className="w-full" src={game.thumbnail} alt={game.name} />
-              <p className="bg-green-800 group-hover:bg-green-700 transition-all px-4 py-2 text-white uppercase text-center">
-                {game.name}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </>
-  );
+function readSetting(key, fallback) {
+  try {
+    const raw = localStorage.getItem(`kids-games:${key}`);
+    const value = raw === null ? fallback : JSON.parse(raw);
+    return Array.isArray(fallback) ? (Array.isArray(value) ? value : fallback) : typeof value === typeof fallback ? value : fallback;
+  } catch { return fallback; }
+}
+function saveSetting(key, value) {
+  try { localStorage.setItem(`kids-games:${key}`, JSON.stringify(value)); } catch { /* Storage can be disabled. */ }
 }
 
-export default App;
+export default function App() {
+  const embedMode = useMemo(() => IS_DESKTOP || canEmbedPbsGames(), []);
+  const [activeGame, setActiveGame] = useState(null);
+  const [hiddenUrls, setHiddenUrls] = useState(() => readSetting("hidden", []));
+  const [smoothStage, setSmoothStage] = useState(() => readSetting("smooth-stage", true));
+  const [isFullscreen, setIsFullscreen] = useState(Boolean(document.fullscreenElement));
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [showDownloads, setShowDownloads] = useState(false);
+  const downloads = useDownloads();
+  const [managedGame, setManagedGame] = useState(null);
+  const [showHidden, setShowHidden] = useState(false);
+  const [notice, setNotice] = useState("");
+  const lastTriggerRef = useRef(null);
+  const hiddenSet = useMemo(() => new Set(hiddenUrls), [hiddenUrls]);
+  const hiddenGames = GAMES.filter((game) => hiddenSet.has(game.url));
+  const availableGames = GAMES.filter((game) => !hiddenSet.has(game.url));
+
+  useEffect(() => {
+    const syncFullscreen = () => { if (!IS_DESKTOP) setIsFullscreen(Boolean(document.fullscreenElement)); };
+    const syncOnline = () => setIsOnline(navigator.onLine);
+    const preventPinchWheel = (event) => { if (event.ctrlKey) event.preventDefault(); };
+    const preventContextMenu = (event) => event.preventDefault();
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    window.addEventListener("online", syncOnline);
+    window.addEventListener("offline", syncOnline);
+    window.addEventListener("wheel", preventPinchWheel, { passive: false });
+    document.addEventListener("contextmenu", preventContextMenu);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreen);
+      window.removeEventListener("online", syncOnline);
+      window.removeEventListener("offline", syncOnline);
+      window.removeEventListener("wheel", preventPinchWheel);
+      document.removeEventListener("contextmenu", preventContextMenu);
+    };
+  }, []);
+  useEffect(() => { saveSetting("hidden", hiddenUrls); }, [hiddenUrls]);
+  useEffect(() => { saveSetting("smooth-stage", smoothStage); }, [smoothStage]);
+
+  const handleLaunch = useCallback(async (game, trigger) => {
+    if (!embedMode) return;
+    lastTriggerRef.current = trigger;
+    if (IS_DESKTOP) {
+      try {
+        const url = await desktopCommand('game_url', { id: game.id });
+        setActiveGame({ ...game, url });
+      } catch { setShowDownloads(true); }
+    } else setActiveGame(game);
+  }, [embedMode]);
+  const restoreFocus = () => requestAnimationFrame(() => {
+    const trigger = lastTriggerRef.current;
+    if (trigger?.isConnected) trigger.focus();
+    else document.querySelector(".game-card, .hold-button")?.focus();
+  });
+  const handleCloseModal = () => { setActiveGame(null); restoreFocus(); };
+  const closeParentDialog = () => { setManagedGame(null); setShowHidden(false); restoreFocus(); };
+  const toggleFullscreen = async () => {
+    try {
+      if (IS_DESKTOP) setIsFullscreen(await desktopCommand("toggle_fullscreen"));
+      else if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+      setNotice("");
+    } catch { setNotice("Fullscreen was blocked. Try clicking the fullscreen button again."); }
+  };
+  const handleDownload = async (trigger) => {
+    lastTriggerRef.current = trigger;
+    if (IS_DESKTOP) setShowDownloads(true);
+    else {
+      try { await downloadWindowsInstaller(); }
+      catch (error) { setNotice(error.message); }
+    }
+  };
+
+  return (
+    <div className="min-h-screen select-none">
+      <header className="launcher-header" inert={activeGame ? "" : undefined}>
+        <h1 className="text-xl sm:text-2xl font-bold">Sesame Games</h1>
+        <div className="header-status">
+          {!isOnline && <span className="text-xs">{IS_DESKTOP ? "Offline" : "Offline, games need Wi-Fi"}</span>}
+          <FullscreenButton isFullscreen={isFullscreen} onToggle={toggleFullscreen} />
+          <SettingsMenu embedMode={embedMode} smoothStage={smoothStage} onToggleSmoothStage={() => setSmoothStage((previous) => !previous)} desktopMode={IS_DESKTOP} onDownload={handleDownload}
+            hiddenCount={hiddenGames.length} onShowHidden={(trigger) => { lastTriggerRef.current = trigger; setShowHidden(true); }} />
+        </div>
+      </header>
+      <main className="touch-pan-y" inert={activeGame ? "" : undefined}>
+        {notice && <p role="status" className="mb-3 text-sm">{notice}</p>}
+        <section aria-label="Games" className="game-gallery grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {availableGames.map((game) => <GameCard key={game.url} game={game} embedMode={embedMode} onLaunch={handleLaunch}
+            onManage={(selected, trigger) => { lastTriggerRef.current = trigger; setManagedGame(selected); }} />)}
+        </section>
+        {availableGames.length === 0 && <p className="py-12 text-center">All games are hidden. Open Hidden games in the three-dot menu to restore them.</p>}
+      </main>
+      {activeGame && <GameModal game={activeGame} smoothStage={smoothStage}
+        onClose={handleCloseModal} isFullscreen={isFullscreen} onToggleFullscreen={toggleFullscreen} notice={notice}
+        embedMode={embedMode} onToggleSmoothStage={() => setSmoothStage((previous) => !previous)} desktopMode={IS_DESKTOP} onDownload={handleDownload}
+        hiddenCount={hiddenGames.length} onShowHidden={(trigger) => { lastTriggerRef.current = trigger; setShowHidden(true); }} />}
+      {showDownloads && <DownloadsDialog downloads={downloads} onClose={() => { setShowDownloads(false); restoreFocus(); }} />}
+      {managedGame && <ParentDialog title={managedGame.name} onClose={closeParentDialog}>
+        <img src={managedGame.thumbnail} alt="" className="mx-auto mb-4 w-48" />
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="small-button" onClick={() => {
+            setHiddenUrls((previous) => [...new Set([...previous, managedGame.url])]);
+            closeParentDialog();
+          }}>Hide game</button>
+        </div>
+      </ParentDialog>}
+      {showHidden && <ParentDialog title="Hidden games" onClose={closeParentDialog}>
+        {hiddenGames.length === 0 ? <p>No hidden games. Hold a game card to hide it.</p> : <ul className="space-y-3">
+          {hiddenGames.map((game) => <li key={game.url} className="flex items-center gap-3">
+            <img src={game.thumbnail} alt="" className="w-20" /><span className="flex-1">{game.name}</span>
+            <button type="button" className="small-button" aria-label={`Restore ${game.name}`} onClick={() => setHiddenUrls((previous) => previous.filter((url) => url !== game.url))}>Restore</button>
+          </li>)}
+        </ul>}
+      </ParentDialog>}
+    </div>
+  );
+}

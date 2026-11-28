@@ -1,67 +1,55 @@
-# Kids-Games Touch Helper
+# Sesame Games
 
-## Website
+Touchscreen launcher for 28 PBS Kids Sesame Street games, built for our Surface Studio.
 
-[https://jelizarovas.github.io/kids-games/](https://jelizarovas.github.io/kids-games/)
+Website: https://jelizarovas.github.io/kids-games/
 
-## Introduction
+## Controls
 
-The Kids-Games Touch Helper is a personal project created to enhance the experience of young children playing educational games on touchscreen devices. Notably, it focuses on games available on [PBS](https://pbskids.org/sesame/games/), a reputable source of quality educational content. This project is born out of a simple necessity: to make these games more accessible and enjoyable for my 2-year-old, who, like many toddlers, struggles with the precision required for touchscreen interactions.
+- Tap a card to play. The gallery shows the original artwork without card borders, padding, or gaps, with up to five columns on wide screens.
+- Hold a card for 1.5 seconds, then release to open its options. Choose Hide game. There is no Play again section.
+- Open Hidden games in the top-right three-dot menu to restore hidden games.
+- Click the plain fullscreen icon beside the menu to enter or leave fullscreen.
+- The three-dot menu also contains Install Windows and Smooth Stage. Click outside the menu or press Escape to close it.
+- The launcher, dropdown, and parent dialogs use a dark theme.
+- In a local game, the top-center back control takes a 2-second hold. Release to confirm. A short tap does nothing.
+- Move your finger or release early to cancel a hold. Keyboard users can focus a control and hold Shift + Enter or Shift + Space, then release. Ordinary Enter still launches a game card.
 
-## Motivation
+Hidden games and the Smooth Stage setting are saved in this browser. Other devices and the local and GitHub Pages versions have their own settings. Clearing site data resets them.
 
-Touchscreen devices, while intuitive, can pose significant challenges for toddlers. My child's attempts to interact with PBS games often resulted in unintentional gestures, such as pinch zooms, right clicks, or exits from game modals, severely hindering the gameplay experience. The Kids-Games Touch Helper aims to mitigate these issues by providing a more forgiving interface that allows children to explore and play without the frustration of unintended inputs.
+## GitHub Pages and local play
 
-## Features
+The gallery, hiding/restoring games, installation, and the launcher fullscreen toggle work on GitHub Pages. The build uses `/kids-games/` for assets, the manifest, and the service worker.
 
-- Disable Pinch Zoom: Prevents accidental zooming, keeping the game's interface consistent.
-- Block Right Click: Eliminates context menus from appearing during gameplay.
-- Lock Game Modal: Ensures that games remain in focus, preventing accidental exits.
+PBS currently sends a `frame-ancestors` policy that allows `http://localhost:3000` and `http://localhost:8080` but excludes GitHub Pages. All 28 game URLs were checked on November 27, 2026. On GitHub Pages, tapping a game opens a separate PBS tab. The launcher's hold controls and fullscreen setting cannot control that tab. Return using the browser's tab controls. An embedded game with our top-center controls requires an allowed local origin.
 
-## Setup and Usage
+In local play, Smooth Stage reduces the iframe's logical viewport and scales it to fit the display. Toggle it in the top-right three-dot menu. Its effect on performance depends on the game and display settings.
 
-The project is designed to be used on touch-enabled laptops and tablets, such as Google's Pixelbook and Microsoft's Surface Studio. Detailed instructions on setting up and deploying the Kids-Games Touch Helper will be provided to ensure a smooth and straightforward experience.
+The installed launcher caches its visited assets for offline use. PBS games still need internet. Service workers are enabled only in production builds. Fullscreen requires browser support, and Escape or browser controls can still exit it. For restrictions on Windows gestures, use Windows Assigned Access or Edge kiosk mode.
 
-## Disclaimer
+## Development
 
-This project is created purely for personal use and aims to enhance the accessibility of educational content for young children. It is not intended for commercial use or to infringe upon any copyrights. All games and content rights belong to their respective owners, and this project merely seeks to improve the usability of such content for children with developing motor skills.
+```sh
+npm install
+npm run dev
+```
 
-## Contribution
+Open http://localhost:3000/kids-games/. Port 3000 is pinned because PBS allows that origin. Using a LAN IP instead will open games in separate tabs.
 
-While this project is tailored to my family's needs, I welcome suggestions, improvements, and feedback from the community. If you have ideas on how to make this tool more effective or wish to contribute in any way, please feel free to open an issue or submit a pull request.
+## Build and deploy
 
-## Built With
+```sh
+npm run lint
+npm run build
+npm run preview
+```
 
-### ReactJS
+To publish the built site to the existing GitHub Pages branch:
 
-ReactJS is used for its efficient, dynamic user interfaces, allowing for interactive and responsive designs suited for children's games.
+```sh
+npm run deploy
+```
 
-### ViteJS
+## Credits
 
-ViteJS enhances development with fast refreshes and optimized builds, making the project more agile and maintainable.
-
-### TailwindCSS
-
-TailwindCSS simplifies styling with utility-first classes, enabling custom, responsive designs that engage young users.
-
-## Usage
-
-- Clone the repository:
-
-`git clone https://github.com/jelizarovas/kids-games.git`
-
-- Install dependencies:
-
-`npm install`
-
-- Start the development server:
-
-`npm run dev`
-
-- Deploy your application
-
-`npm run deploy`
-
-# Contact
-
-For further inquiries or suggestions, please feel free to reach out.
+Personal family project. Game content belongs to PBS Kids and Sesame Workshop.
